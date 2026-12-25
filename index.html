@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>🐸✨ 旋转 LED 奶蛙圣诞树 · Naiwa Christmas Tree</title>
+  <title>🐸✨ 旋转 LED 抠图奶蛙圣诞树 · Naiwa Christmas Tree</title>
   <style>
     :root {
       --bg-1: #090b1d;
@@ -37,7 +37,6 @@
       cursor: grabbing;
     }
 
-    /* 五层渲染画布 */
     #bg-canvas, #tree-back-canvas, #tree-front-canvas, #fx-canvas {
       position: fixed;
       inset: 0;
@@ -50,14 +49,14 @@
     #tree-front-canvas { z-index: 150; }
     #fx-canvas { z-index: 300; }
 
-    /* 3D 奶蛙容器：不设 z-index，让每个奶娃节点直接参与根层叠上下文，在树前/树背真实穿梭 */
+    /* 不建立独立层叠上下文，让每只抠图奶蛙按 3D z 轴真实穿梭圣诞树前后 */
     #carousel-stage {
       position: fixed;
       inset: 0;
       pointer-events: none;
     }
 
-    /* 顶部标题与操作栏 */
+    /* 顶部栏 */
     .top-bar {
       position: fixed;
       top: 14px;
@@ -137,7 +136,7 @@
     }
 
     .pill-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.94);
     }
 
     .pill-btn.active {
@@ -147,7 +146,13 @@
       box-shadow: 0 0 18px rgba(255, 224, 102, 0.55);
     }
 
-    /* 自动播放被浏览器策略拦截时的柔光解锁条 */
+    .pill-btn.swap-highlight {
+      background: linear-gradient(135deg, #ff8fb1, #ffd166);
+      color: #3a1a20;
+      border-color: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 18px rgba(255, 165, 145, 0.5);
+    }
+
     #audio-unlock-banner {
       position: fixed;
       top: 78px;
@@ -178,15 +183,15 @@
       50% { transform: translateX(-50%) scale(1.06); }
     }
 
-    /* ==================== 3D 轨道上的 LED 发光奶蛙 ==================== */
+    /* ==================== 3D 轨道上的全抠图 LED 发光奶蛙 ==================== */
     .naiwa-node {
       position: fixed;
       left: 0;
       top: 0;
-      width: 92px;
-      height: 92px;
-      margin-left: -46px;
-      margin-top: -46px;
+      width: 98px;
+      height: 104px;
+      margin-left: -49px;
+      margin-top: -52px;
       pointer-events: auto;
       cursor: pointer;
       will-change: transform, opacity;
@@ -195,137 +200,56 @@
       justify-content: center;
     }
 
-    /* 圣诞 LED 发光光晕（随 LED 波形呼吸/追光/跳动） */
+    /* 圣诞 LED 彩色光晕底座 */
     .naiwa-led-aura {
       position: absolute;
-      inset: -18px;
+      inset: -16px;
       border-radius: 50%;
-      background: radial-gradient(circle, var(--led-color, #ffe066) 0%, var(--led-soft, rgba(255, 224, 102, 0.45)) 42%, transparent 72%);
+      background: radial-gradient(circle, var(--led-color, #ffe066) 0%, var(--led-soft, rgba(255, 224, 102, 0.45)) 40%, transparent 72%);
       opacity: var(--led-power, 0.85);
       transform: scale(var(--led-scale, 1));
       pointer-events: none;
       mix-blend-mode: screen;
     }
 
-    /* 发光 LED 霓虹灯环 */
-    .naiwa-led-ring {
-      position: absolute;
-      inset: -3px;
-      border-radius: 50%;
-      border: 2.5px dashed var(--led-color, #ffe066);
-      opacity: calc(var(--led-power, 0.85) * 0.72);
-      pointer-events: none;
-      animation: ringSpin 8s linear infinite;
-    }
-
-    @keyframes ringSpin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* 圣诞挂球金属小挂扣 + 顶灯 */
-    .bauble-cap {
-      position: absolute;
-      top: -11px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 18px;
-      height: 11px;
-      border-radius: 4px 4px 2px 2px;
-      background: linear-gradient(90deg, #b88628, #ffe58f, #b88628);
-      border: 1px solid rgba(255, 250, 220, 0.8);
-      z-index: 4;
-      box-shadow: 0 0 10px var(--led-color, #ffe066);
-      pointer-events: none;
-    }
-
-    .bauble-cap::before {
-      content: "";
-      position: absolute;
-      top: -6px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      border: 2px solid #ffe58f;
-    }
-
-    /* 视觉主体容器 */
+    /* 发光 LED 轮廓主体（默认全透明抠图模式：直接沿着奶蛙轮廓发 LED 霓虹光！） */
     .naiwa-body {
       position: relative;
-      width: 82px;
-      height: 82px;
+      width: 92px;
+      height: 98px;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--led-color, #ffe066);
-      filter: drop-shadow(0 0 var(--led-blur, 12px) var(--led-color, #ffe066)) brightness(var(--led-bright, 1.06));
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      filter:
+        drop-shadow(0 0 3px rgba(255, 255, 255, 0.55))
+        drop-shadow(0 0 var(--led-blur, 13px) var(--led-color, #ffe066))
+        brightness(var(--led-bright, 1.05));
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    /* 真实图库模式：发光 LED 圣诞水晶球挂件 */
+    /* 可选切换：LED 水晶球边框模式 */
     .naiwa-body.bauble-mode {
+      width: 82px;
+      height: 82px;
       border-radius: 50%;
-      overflow: hidden;
-      border: 3px solid var(--led-color, #ffe066);
-      background: radial-gradient(circle at 35% 30%, #fffdf4, #f5ecd6);
+      padding: 6px;
+      background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.28), rgba(24, 28, 66, 0.42));
+      border: 2.5px solid var(--led-color, #ffe066);
       box-shadow:
-        inset 0 0 16px var(--led-soft, rgba(255, 224, 102, 0.55)),
+        inset 0 0 16px var(--led-soft, rgba(255, 224, 102, 0.5)),
         0 0 var(--led-blur, 14px) var(--led-color, #ffe066);
-    }
-
-    /* 水晶球玻璃高光 + 动态 LED 彩色透光层 */
-    .naiwa-body.bauble-mode::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.12) 26%, transparent 52%);
-      z-index: 3;
-      pointer-events: none;
-    }
-
-    .naiwa-body.bauble-mode::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: radial-gradient(circle at 50% 50%, transparent 48%, var(--led-color, #ffe066) 100%);
-      opacity: calc(var(--led-power, 0.8) * 0.45);
-      mix-blend-mode: screen;
-      z-index: 2;
-      pointer-events: none;
-    }
-
-    /* 透明立绘/裸身模式：无球框，奶蛙本尊轮廓直接当 LED 灯泡发光！ */
-    .naiwa-body.cutout-mode {
-      width: 94px;
-      height: 102px;
-      border-radius: 0;
-      border: none;
-      background: transparent;
-      box-shadow: none;
-    }
-
-    .naiwa-body.cutout-mode + .bauble-cap,
-    .naiwa-node.is-cutout .bauble-cap {
-      display: none;
     }
 
     .naiwa-img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
       pointer-events: none;
     }
 
-    .naiwa-body.cutout-mode .naiwa-img {
-      object-fit: contain;
-    }
-
     .naiwa-node:hover .naiwa-body {
-      transform: scale(1.16) translateY(-4px);
+      transform: scale(1.18) translateY(-4px);
     }
 
     .naiwa-node.boing .naiwa-body {
@@ -334,9 +258,19 @@
 
     @keyframes boingAnim {
       0% { transform: scale(1, 1); }
-      30% { transform: scale(1.24, 0.8) translateY(5px); }
+      30% { transform: scale(1.25, 0.78) translateY(5px); }
       60% { transform: scale(0.9, 1.18) translateY(-12px); }
       100% { transform: scale(1, 1); }
+    }
+
+    .naiwa-node.swapping .naiwa-body {
+      animation: swapPop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes swapPop {
+      0% { transform: scale(0.25) rotate(-25deg); opacity: 0.2; }
+      65% { transform: scale(1.18) rotate(8deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
     }
 
     /* 树顶专属：神圣天使奶蛙 + 旋转大金星 */
@@ -348,48 +282,23 @@
     }
 
     .topper-node .naiwa-body {
-      width: 100px;
-      height: 100px;
-    }
-
-    .topper-node .naiwa-body.cutout-mode {
-      width: 114px;
-      height: 120px;
+      width: 104px;
+      height: 104px;
     }
 
     .topper-star-bg {
       position: absolute;
-      inset: -16px;
+      inset: -18px;
       pointer-events: none;
       animation: starSlowSpin 10s linear infinite;
-      filter: drop-shadow(0 0 16px #ffe066);
+      filter: drop-shadow(0 0 18px #ffe066);
     }
 
     @keyframes starSlowSpin {
       to { transform: rotate(360deg); }
     }
 
-    /* SVG 奶蛙微动画 */
-    .frog-blink {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: frogBlink 4.1s infinite;
-    }
-    @keyframes frogBlink {
-      0%, 46%, 50%, 100% { transform: scaleY(1); }
-      48% { transform: scaleY(0.14); }
-    }
-    .frog-wiggle {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: frogWiggle 1.1s ease-in-out infinite alternate;
-    }
-    @keyframes frogWiggle {
-      from { transform: rotate(-9deg); }
-      to { transform: rotate(11deg); }
-    }
-
-    /* 吐槽/表情气泡 */
+    /* 对话气泡 */
     .speech-bubble {
       position: fixed;
       z-index: 440;
@@ -425,7 +334,7 @@
       100% { opacity: 0; transform: translate(-50%, -155%) scale(0.92); }
     }
 
-    /* 底部 LED 灯光秀控制坞 */
+    /* 底部 LED 灯光模式栏 */
     .bottom-dock {
       position: fixed;
       bottom: 14px;
@@ -507,33 +416,34 @@
 <body>
   <canvas id="bg-canvas"></canvas>
   <canvas id="tree-back-canvas"></canvas>
-  <div id="carousel-stage" aria-label="3D旋转LED奶蛙圣诞树"></div>
+  <div id="carousel-stage" aria-label="3D旋转LED抠图奶蛙圣诞树"></div>
   <canvas id="tree-front-canvas"></canvas>
   <canvas id="fx-canvas"></canvas>
 
   <header class="top-bar">
     <div class="title-card">
       <h1>🐸✨ 旋转 LED 奶蛙圣诞树</h1>
-      <p>正版 Naiwa Hub 不同姿势奶蛙 × LED 彩灯发光 × 3D 旋转 × 自动播放圣诞曲</p>
+      <p>39 种透明抠图奶蛙姿势 × 一键换一批 × LED 发光 × 圣诞主题曲</p>
     </div>
     <div class="controls">
+      <button class="pill-btn swap-highlight" id="btn-swap">🎲 换一批奶蛙</button>
       <button class="pill-btn active" id="btn-music">🎵 圣诞曲播放中</button>
       <button class="pill-btn" id="btn-song">🎼 铃儿响叮当</button>
-      <button class="pill-btn active" id="btn-style">🖼️ 真实奶蛙图库</button>
+      <button class="pill-btn" id="btn-frame">🐸 纯透明抠图</button>
       <button class="pill-btn" id="btn-spin">🌀 旋转: 正常</button>
-      <button class="pill-btn" id="btn-snow">❄️ 暴雪魔法</button>
-      <button class="pill-btn" id="btn-add">🐸 +1只奶蛙</button>
+      <button class="pill-btn" id="btn-snow">❄️ 暴雪</button>
+      <button class="pill-btn" id="btn-add">➕ 加1只</button>
     </div>
   </header>
 
   <button id="audio-unlock-banner" type="button">🎵 轻点屏幕任意位置，立即响起圣诞主题曲！</button>
-  <div class="drag-hint">✨ 左右拖动屏幕拨动奶蛙树旋转 · 戳每只奶蛙解锁不同姿势吐槽</div>
+  <div class="drag-hint">✨ 左右拖动屏幕旋转 · 点「🎲 换一批奶蛙」随机切换 39 种姿势</div>
 
   <nav class="bottom-dock" aria-label="LED灯光模式">
     <button class="dock-chip active" data-led="chase">🌈 螺旋追光 LED</button>
-    <button class="dock-chip" data-led="beat">🎶 音乐节拍闪耀</button>
-    <button class="dock-chip" data-led="rainbow">💫 霓虹彩虹呼吸</button>
-    <button class="dock-chip" data-led="warm">🕯️ 暖金星光夜</button>
+    <button class="dock-chip" data-led="beat">🎶 节拍闪耀</button>
+    <button class="dock-chip" data-led="rainbow">💫 彩虹呼吸</button>
+    <button class="dock-chip" data-led="warm">🕯️ 暖金星光</button>
     <div class="dock-sep"></div>
     <button class="dock-chip" id="btn-reverse">🔁 反向旋转</button>
   </nav>
@@ -680,9 +590,12 @@
         src.start(now);
       }
 
-      // 搞笑“呱呱”弹跳音效 + 圣诞铃声
       function playNaiwaPop() {
         [523.25, 659.25, 880, 1046.5].forEach((f, i) => playCelesta(f, 0.28, 0.11, i * 0.048));
+      }
+
+      function playSwapFanfare() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => playCelesta(f, 0.42, 0.12, i * 0.055));
       }
 
       const btnMusic = document.getElementById('btn-music');
@@ -693,13 +606,13 @@
         const running = musicEnabled && audioCtx && audioCtx.state === 'running';
         btnMusic.classList.toggle('active', musicEnabled);
         if (!musicEnabled) {
-          btnMusic.textContent = '🔇 音乐已暂停';
+          btnMusic.textContent = '🔇 已暂停';
           unlockBanner.classList.remove('show');
         } else if (running) {
           btnMusic.textContent = '🎵 圣诞曲播放中';
           unlockBanner.classList.remove('show');
         } else {
-          btnMusic.textContent = '🎵 点击开启声音';
+          btnMusic.textContent = '🎵 点击发声';
           unlockBanner.classList.add('show');
         }
       }
@@ -740,7 +653,6 @@
         }
       }
 
-      // 进页面即刻尝试自动播放
       tryAutoStartAudio();
       window.addEventListener('load', tryAutoStartAudio);
 
@@ -803,303 +715,24 @@
       });
 
       // =========================================================================
-      // 2. 正版 Naiwa Hub 奶蛙不同姿势图库 + 100%还原黄身绿眼灰爪透明立体奶蛙 SVG
+      // 2. 精选透明抠图奶蛙姿势池（支持「换一批」无重复随机抽签）
       // =========================================================================
       const NAIWA_TOPPER = {
+        file: './assets/topper-angel.webp',
         title: '神圣天使奶蛙',
-        url: './assets/naiwa-00.webp',
-        pose: 'angel',
-        cutout: false,
         line: '🌟 神圣蛙降临树顶：圣诞快乐，祝你精神状态超稳定！'
       };
 
-      const NAIWA_GALLERY = [
-        {
-          title: '仰头捧腹大笑',
-          url: './assets/naiwa-01.webp',
-          pose: 'laugh',
-          cutout: false,
-          line: '哈哈哈哈圣诞节啦，笑到肚子疼！😂'
-        },
-        {
-          title: '正版透明正面奶蛙',
-          url: './assets/naiwa-02.png',
-          pose: 'stand',
-          cutout: true,
-          line: '清澈的愚蠢凝视着你 👀 圣诞快乐！'
-        },
-        {
-          title: '奶蛙双手抱头张嘴',
-          url: './assets/naiwa-03.webp',
-          pose: 'shock',
-          cutout: false,
-          line: '啊啊啊圣诞老人怎么还没把礼物塞我袜子里！！😱'
-        },
-        {
-          title: '奶蛙大拇指点赞',
-          url: './assets/naiwa-04.webp',
-          pose: 'thumbsup',
-          cutout: false,
-          line: '你小子真棒，圣诞给你竖个大灰拇指 👍'
-        },
-        {
-          title: '奶蛙侧眼看你',
-          url: './assets/naiwa-05.webp',
-          pose: 'sideeye',
-          cutout: false,
-          line: '侧眼斜视：你圣诞夜不会还在熬夜吧？🤨'
-        },
-        {
-          title: '奶蛙交叉双臂',
-          url: './assets/naiwa-06.webp',
-          pose: 'crossarms',
-          cutout: false,
-          line: '双手抱胸：我就静静看着你许愿 🐸'
-        },
-        {
-          title: '奶蛙托腮思考',
-          url: './assets/naiwa-07.webp',
-          pose: 'think',
-          cutout: false,
-          line: '托腮思考：今晚吃苹果还是吃大餐呢 🤔'
-        },
-        {
-          title: '奶蛙抬脚展示脚掌',
-          url: './assets/naiwa-08.webp',
-          pose: 'foot',
-          cutout: false,
-          line: '快看我这双 45 码圣诞限定大灰脚掌！🦶'
-        },
-        {
-          title: '让我冷静一下 (动图)',
-          url: './assets/naiwa-09.webp',
-          pose: 'calm',
-          cutout: false,
-          line: '扶额冷静一下：旋转太快，奶蛙有点晕灯了 😵‍💫'
-        },
-        {
-          title: '报告！奶蛙就位',
-          url: './assets/naiwa-10.webp',
-          pose: 'salute',
-          cutout: false,
-          line: '报告长官！圣诞 LED 奶蛙已就位！🫡'
-        },
-        {
-          title: '正版透明侧面大肚奶蛙',
-          url: './assets/naiwa-11.png',
-          pose: 'side',
-          cutout: true,
-          line: '看我这圆润的黄金大肚腩，冬天超保暖 ✨'
-        },
-        {
-          title: '轻松绷住 (嘘)',
-          url: './assets/naiwa-12.webp',
-          pose: 'shush',
-          cutout: false,
-          line: '嘘——悄悄告诉你，明年你会暴富 🤫'
-        },
-        {
-          title: '奶问 (挥手)',
-          url: './assets/naiwa-13.webp',
-          pose: 'wave',
-          cutout: false,
-          line: '嗨~ 这棵发光奶蛙树抽象得还满意吗？👋'
-        },
-        {
-          title: '这个好像串了',
-          url: './assets/naiwa-14.webp',
-          pose: 'wave',
-          cutout: false,
-          line: '左指右指：圣诞树电路好像串到我身上了 💡'
-        },
-        {
-          title: '奶蛙低头看手',
-          url: './assets/naiwa-15.webp',
-          pose: 'think',
-          cutout: false,
-          line: '低头看小灰手：嗯？我的圣诞礼物呢？'
-        },
-        {
-          title: '绿眼奶蛙侧脸',
-          url: './assets/naiwa-16.webp',
-          pose: 'sideeye',
-          cutout: false,
-          line: '清澈绿眼凝视：祝你圣诞不 emo，天天嘎嘎乐！'
-        },
-        {
-          title: '正版透明背面奶蛙',
-          url: './assets/naiwa-17.png',
-          pose: 'stand',
-          cutout: true,
-          line: '给你看个圆润背影，转一圈又见到正面啦！'
-        }
-      ];
+      const NAIWA_POOL = [{"file": "./assets/naiwa-00.webp", "title": "正版正面奶蛙", "line": "清澈的愚蠢凝视着你 👀 圣诞快乐！"}, {"file": "./assets/naiwa-01.webp", "title": "正版背影奶蛙", "line": "圆润背影杀，转一圈又见到正面啦！"}, {"file": "./assets/naiwa-02.webp", "title": "珍珠奶茶奶蛙", "line": "圣诞夜嘬一口热珍珠奶茶，美滋滋 🧋"}, {"file": "./assets/naiwa-03.webp", "title": "功夫亮掌奶蛙", "line": "马步扎稳！看我圣诞功夫蛙一掌点亮彩灯 🥋"}, {"file": "./assets/naiwa-04.webp", "title": "侧身捂肚奶蛙", "line": "摸摸黄金圆肚腩，圣诞大餐安排上了吗？"}, {"file": "./assets/naiwa-05.webp", "title": "捧腹狂笑奶蛙", "line": "哈哈哈哈圣诞节啦，笑到捂肚子！😂"}, {"file": "./assets/naiwa-06.webp", "title": "抱臂冷漠奶蛙", "line": "双手抱胸：我就静静看着你许愿 🐸"}, {"file": "./assets/naiwa-07.webp", "title": "托腮思考奶蛙", "line": "托腮思考：今晚吃苹果还是吃火锅呢 🤔"}, {"file": "./assets/naiwa-08.webp", "title": "大灰拇指点赞", "line": "你小子真棒，圣诞给你竖个大灰拇指 👍"}, {"file": "./assets/naiwa-09.webp", "title": "垂眼握拳奶蛙", "line": "暗暗握拳：明年一定顺顺利利！✊"}, {"file": "./assets/naiwa-10.webp", "title": "仰天大笑奶蛙", "line": "笑得前仰后合，烦恼全震飞！"}, {"file": "./assets/naiwa-11.webp", "title": "呆萌乖巧奶蛙", "line": "乖乖站好等圣诞老人发礼物 🎁"}, {"file": "./assets/naiwa-12.webp", "title": "嘘·轻松绷住", "line": "嘘——悄悄告诉你，明年你会暴富 🤫"}, {"file": "./assets/naiwa-13.webp", "title": "黑帽潮酷奶蛙", "line": "戴上兜帽口罩，我是圣诞树最靓的 DJ 🎧"}, {"file": "./assets/naiwa-14.webp", "title": "挺肚狂笑奶蛙", "line": "哈哈哈哈灯光太闪，奶蛙已经乐疯啦！"}, {"file": "./assets/naiwa-15.webp", "title": "呼叫奶家人", "line": "喂？呼叫奶家人！快来围观发光圣诞树 📞"}, {"file": "./assets/naiwa-16.webp", "title": "抱头震惊奶蛙", "line": "啊啊啊圣诞老人怎么还没塞满我的袜子！😱"}, {"file": "./assets/naiwa-17.webp", "title": "抱胸指右奶蛙", "line": "快看右边那只奶蛙，它转得比我还晕 👉"}, {"file": "./assets/naiwa-18.webp", "title": "举手晃动奶蛙", "line": "跟着圣诞主题曲一起摇摆起来 🎶"}, {"file": "./assets/naiwa-19.webp", "title": "微笑点赞奶蛙", "line": "圣诞快乐！给你点个大大的赞 👍"}, {"file": "./assets/naiwa-20.webp", "title": "野生蛋奶娃", "line": "吸一口野生蛋奶，冬天暖乎乎 🥛"}, {"file": "./assets/naiwa-21.webp", "title": "死亡低角度蛙", "line": "低角度凝视：你圣诞夜不会还在熬夜吧 👀"}, {"file": "./assets/naiwa-22.webp", "title": "圆肚微张奶蛙", "line": "看我这饱满的梨形身材，圣诞树挂件界顶流！"}, {"file": "./assets/naiwa-23.webp", "title": "害羞捧脸奶蛙", "line": "呀~ 被你戳得脸都红啦 🥰"}, {"file": "./assets/naiwa-24.webp", "title": "斜眼托腮奶蛙", "line": "托腮斜眼：这棵奶蛙树抽象得还行吧 🤨"}, {"file": "./assets/naiwa-25.webp", "title": "民国胡子奶蛙", "line": "留起小胡子，祝先生/女士圣诞安康 🎩"}, {"file": "./assets/naiwa-26.webp", "title": "深度思考蓝蛙", "line": "已切换深度思考模式：圣诞礼物选啥好呢 🧠"}, {"file": "./assets/naiwa-27.webp", "title": "双手比心奶蛙", "line": "用两只小灰手给你比个圣诞大爱心 🫶"}, {"file": "./assets/naiwa-28.webp", "title": "愤怒红温奶蛙", "line": "切换愤怒模式：不许不开心！必须快乐！😡"}, {"file": "./assets/naiwa-29.webp", "title": "摇摆肚皮奶蛙", "line": "背着手晃肚皮，松弛感拉满 ✨"}, {"file": "./assets/naiwa-30.webp", "title": "歪脖大笑奶蛙", "line": "鹅鹅鹅鹅笑到脖子都歪了 😂"}, {"file": "./assets/naiwa-31.webp", "title": "飞天双枪奶蛙", "line": "biu biu biu！双枪发射圣诞好运光波 🔫✨"}, {"file": "./assets/naiwa-32.webp", "title": "电竞眼镜奶蛙", "line": "戴上方框眼镜，圣诞开黑一把不输 🕶️"}, {"file": "./assets/naiwa-33.webp", "title": "书桌读书奶蛙", "line": "正在研读《成为一只平静的龙要流多少眼泪》📖"}, {"file": "./assets/naiwa-34.webp", "title": "敲电脑打工人", "line": "圣诞节还在敲代码/写论文的奶蛙，辛苦啦 💻"}, {"file": "./assets/naiwa-36.webp", "title": "歪头凝视奶蛙", "line": "歪头杀：圣诞快乐呀好朋友 💛"}, {"file": "./assets/naiwa-37.webp", "title": "凝视拳头奶蛙", "line": "看着自己的小灰拳，充满了新年的力量！"}, {"file": "./assets/naiwa-38.webp", "title": "戴珍珠耳环的蛙", "line": "《戴珍珠耳环的奶蛙》——圣诞艺术馆镇树之宝 🖼️"}, {"file": "./assets/naiwa-39.webp", "title": "正版侧面大肚奶蛙", "line": "看我这圆润的黄金大肚腩，冬天超保暖 ✨"}];
 
-      // 高度还原正版奶蛙的 3D 磨砂粘土风矢量 SVG（黄梨身、奶白大肚腩、高置绿圆眼、灰褐蛙手蛙脚、无耳无角无尾）
-      let svgSeq = 0;
-      function buildAuthenticNaiwaSVG(poseId) {
-        const id = ++svgSeq;
-        const bodyG = `nb_${id}`;
-        const bellyG = `nbl_${id}`;
-        const pawG = `np_${id}`;
-        const defs = `
-          <defs>
-            <radialGradient id="${bodyG}" cx="42%" cy="32%" r="68%">
-              <stop offset="0%" stop-color="#ffe76e"/>
-              <stop offset="55%" stop-color="#f5c638"/>
-              <stop offset="100%" stop-color="#d4931d"/>
-            </radialGradient>
-            <radialGradient id="${bellyG}" cx="48%" cy="40%" r="60%">
-              <stop offset="0%" stop-color="#fffdf2"/>
-              <stop offset="72%" stop-color="#f4ebd1"/>
-              <stop offset="100%" stop-color="#dfd0ae"/>
-            </radialGradient>
-            <linearGradient id="${pawG}" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#e5b332"/>
-              <stop offset="45%" stop-color="#7c684b"/>
-              <stop offset="100%" stop-color="#3f362c"/>
-            </linearGradient>
-          </defs>
-        `;
-
-        // 通用奶蛙梨形躯干 + 奶白圆肚皮 + 灰褐色外八蛙脚
-        const baseBody = `
-          <!-- 灰褐大蛙脚 -->
-          <path d="M38 84 L35 97 C28 97 24 101 27 104 C33 106 43 105 44 100 L44 85 Z" fill="url(#${pawG})"/>
-          <path d="M62 84 L65 97 C72 97 76 101 73 104 C67 106 57 105 56 100 L56 85 Z" fill="url(#${pawG})"/>
-          <!-- 标志性梨形无脖大肚身躯 -->
-          <path d="M50 14 C64 14 70 25 71 39 C78 52 84 68 78 82 C72 92 62 94 50 94 C38 94 28 92 22 82 C16 68 22 52 29 39 C30 25 36 14 50 14 Z" fill="url(#${bodyG})"/>
-          <!-- 奶白大圆肚皮 -->
-          <ellipse cx="50" cy="69" rx="22" ry="21" fill="url(#${bellyG})"/>
-        `;
-
-        // 标志性高置双大绿蛙眼
-        function eyes(shiftX = 0, wide = false, squint = false) {
-          if (squint) {
-            return `
-              <path d="M32 28 Q38 22 43 28" stroke="#3b3326" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-              <path d="M57 28 Q62 22 68 28" stroke="#3b3326" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-            `;
-          }
-          const r = wide ? 6.8 : 5.8;
-          const pr = wide ? 3.5 : 3.2;
-          return `
-            <g class="frog-blink">
-              <circle cx="38" cy="27" r="${r}" fill="#84bf58" stroke="#689d42" stroke-width="1"/>
-              <circle cx="62" cy="27" r="${r}" fill="#84bf58" stroke="#689d42" stroke-width="1"/>
-              <circle cx="${38 + shiftX}" cy="27" r="${pr}" fill="#141812"/>
-              <circle cx="${62 + shiftX}" cy="27" r="${pr}" fill="#141812"/>
-              <circle cx="${36.8 + shiftX}" cy="25.5" r="1.3" fill="#ffffff"/>
-              <circle cx="${60.8 + shiftX}" cy="25.5" r="1.3" fill="#ffffff"/>
-            </g>
-          `;
-        }
-
-        // 不同标志性奶蛙姿势的手臂与嘴巴
-        if (poseId === 'shock') {
-          // 双手抱头张大嘴震惊！
-          return `<svg viewBox="0 0 100 112" width="100%" height="100%">
-            ${defs}${baseBody}
-            <!-- 双手高举抱头（灰褐爪尖） -->
-            <path d="M26 52 C12 42 14 22 31 18" stroke="url(#${pawG})" stroke-width="10" stroke-linecap="round" fill="none"/>
-            <path d="M74 52 C88 42 86 22 69 18" stroke="url(#${pawG})" stroke-width="10" stroke-linecap="round" fill="none"/>
-            ${eyes(0, true, false)}
-            <ellipse cx="50" cy="39" rx="5.5" ry="7.2" fill="#2b1714"/>
-            <ellipse cx="50" cy="43" rx="3.2" ry="2.2" fill="#cf5963"/>
-          </svg>`;
-        }
-
-        if (poseId === 'laugh') {
-          // 仰头捧腹大笑！
-          return `<svg viewBox="0 0 100 112" width="100%" height="100%">
-            ${defs}${baseBody}
-            <!-- 双灰手捂大肚腩 -->
-            <path d="M24 54 Q24 72 44 72" stroke="url(#${pawG})" stroke-width="9.5" stroke-linecap="round" fill="none" class="frog-wiggle"/>
-            <path d="M76 54 Q76 72 56 72" stroke="url(#${pawG})" stroke-width="9.5" stroke-linecap="round" fill="none" class="frog-wiggle"/>
-            ${eyes(0, false, true)}
-            <path d="M40 34 Q50 48 60 34 Z" fill="#2e1614"/>
-            <path d="M44 41 Q50 45 56 41" stroke="#e06672" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-          </svg>`;
-        }
-
-        if (poseId === 'thumbsup') {
-          // 往前伸超大灰手点赞 👍
-          return `<svg viewBox="0 0 100 112" width="100%" height="100%">
-            ${defs}${baseBody}
-            <path d="M25 52 Q16 66 23 76" stroke="url(#${pawG})" stroke-width="9" stroke-linecap="round" fill="none"/>
-            <!-- 大灰拇指特写 -->
-            <g class="frog-wiggle" transform="translate(76, 58)">
-              <rect x="-11" y="-7" width="22" height="19" rx="7" fill="#5b5040" stroke="#3c3429" stroke-width="1.5"/>
-              <path d="M-4 -7 L-4 -20 C-4 -24 4 -24 4 -20 L4 -7 Z" fill="#685b49" stroke="#3c3429" stroke-width="1.4"/>
-            </g>
-            ${eyes(1.2, false, false)}
-            <path d="M42 38 Q50 42 58 38" stroke="#3d301e" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-          </svg>`;
-        }
-
-        if (poseId === 'salute') {
-          // 报告敬礼奶蛙！
-          return `<svg viewBox="0 0 100 112" width="100%" height="100%">
-            ${defs}${baseBody}
-            <path d="M25 52 Q16 68 23 78" stroke="url(#${pawG})" stroke-width="9" stroke-linecap="round" fill="none"/>
-            <path d="M74 52 Q86 38 68 20" stroke="url(#${pawG})" stroke-width="9.5" stroke-linecap="round" fill="none" class="frog-wiggle"/>
-            ${eyes(0, false, false)}
-            <line x1="42" y1="38" x2="58" y2="38" stroke="#3d301e" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>`;
-        }
-
-        if (poseId === 'crossarms') {
-          // 交叉双臂冷漠凝视
-          return `<svg viewBox="0 0 100 112" width="100%" height="100%">
-            ${defs}${baseBody}
-            <path d="M24 53 Q46 66 68 57" stroke="url(#${pawG})" stroke-width="9.5" stroke-linecap="round" fill="none"/>
-            <path d="M76 53 Q54 66 32 57" stroke="url(#${pawG})" stroke-width="9.5" stroke-linecap="round" fill="none"/>
-            ${eyes(0, false, false)}
-            <line x1="43" y1="38" x2="57" y2="38" stroke="#3d301e" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>`;
-        }
-
-        if (poseId === 'angel') {
-          // 神圣天使奶蛙（双翅 + 发光圣环）
-          return `<svg viewBox="0 0 100 112" width="100%" height="100%">
-            ${defs}
-            <ellipse cx="50" cy="6" rx="18" ry="4.5" fill="none" stroke="currentColor" stroke-width="3.2"/>
-            <path d="M24 56 C2 34 0 64 16 74 C10 80 20 84 29 72 Z" fill="#fffdf5" opacity="0.95"/>
-            <path d="M76 56 C98 34 100 64 84 74 C90 80 80 84 71 72 Z" fill="#fffdf5" opacity="0.95"/>
-            ${baseBody}
-            <path d="M25 52 Q16 66 23 76" stroke="url(#${pawG})" stroke-width="8.5" stroke-linecap="round" fill="none"/>
-            <path d="M75 52 Q84 66 77 76" stroke="url(#${pawG})" stroke-width="8.5" stroke-linecap="round" fill="none"/>
-            ${eyes(0, false, false)}
-            <path d="M43 38 Q50 42 57 38" stroke="#3d301e" stroke-width="2" fill="none" stroke-linecap="round"/>
-          </svg>`;
-        }
-
-        if (poseId === 'sideeye' || poseId === 'think') {
-          // 侧眼看你 / 托腮思考
-          return `<svg viewBox="0 0 100 112" width="100%" height="100%">
-            ${defs}${baseBody}
-            <path d="M25 52 Q16 68 23 78" stroke="url(#${pawG})" stroke-width="9" stroke-linecap="round" fill="none"/>
-            <path d="M74 54 Q76 42 58 42" stroke="url(#${pawG})" stroke-width="9" stroke-linecap="round" fill="none"/>
-            ${eyes(2.2, false, false)}
-            <line x1="43" y1="38" x2="57" y2="37" stroke="#3d301e" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>`;
-        }
-
-        // 默认经典站姿 / 挥手奶蛙（配一顶迷你 LED 圣诞小帽点缀）
-        return `<svg viewBox="0 0 100 112" width="100%" height="100%">
-          ${defs}${baseBody}
-          <path d="M25 52 Q12 40 16 26" stroke="url(#${pawG})" stroke-width="9" stroke-linecap="round" fill="none" class="frog-wiggle"/>
-          <path d="M75 52 Q84 68 77 78" stroke="url(#${pawG})" stroke-width="9" stroke-linecap="round" fill="none"/>
-          ${eyes(0, false, false)}
-          <line x1="42" y1="38" x2="58" y2="38" stroke="#3d301e" stroke-width="2.2" stroke-linecap="round"/>
-          <!-- 小巧LED发光圣诞帽 -->
-          <path d="M36 16 L50 2 L64 16 Z" fill="#ff5470"/>
-          <circle cx="50" cy="3" r="4.5" fill="currentColor" stroke="#fff" stroke-width="1.2"/>
-        </svg>`;
-      }
+      // 预加载所有抠图资源，保证「换一批」丝滑瞬切零闪烁！
+      NAIWA_POOL.forEach(item => {
+        const pre = new Image();
+        pre.src = item.file;
+      });
 
       // =========================================================================
-      // 3. 3D 圣诞树画布 & 旋转发光奶蛙渲染引擎
+      // 3. 3D 圣诞树画布引擎
       // =========================================================================
       const bgCanvas = document.getElementById('bg-canvas');
       const backCanvas = document.getElementById('tree-back-canvas');
@@ -1127,14 +760,13 @@
       window.addEventListener('resize', resizeAll);
       resizeAll();
 
-      // 圣诞 LED 灯泡调色盘
       const LED_PALETTE = [
-        { hex: '#ffe066', soft: 'rgba(255, 224, 102, 0.5)' },  // 奶黄暖金
-        { hex: '#8cf29a', soft: 'rgba(140, 242, 154, 0.5)' },  // 奶蛙绿
-        { hex: '#ff7aa8', soft: 'rgba(255, 122, 168, 0.5)' },  // 圣诞莓红
-        { hex: '#72e6ff', soft: 'rgba(114, 230, 255, 0.5)' },  // 冰晶蓝
-        { hex: '#ffb866', soft: 'rgba(255, 184, 102, 0.5)' },  // 琥珀橙
-        { hex: '#d59bff', soft: 'rgba(213, 155, 255, 0.5)' },  // 霓虹紫
+        { hex: '#ffe066', soft: 'rgba(255, 224, 102, 0.5)' },
+        { hex: '#8cf29a', soft: 'rgba(140, 242, 154, 0.5)' },
+        { hex: '#ff7aa8', soft: 'rgba(255, 122, 168, 0.5)' },
+        { hex: '#72e6ff', soft: 'rgba(114, 230, 255, 0.5)' },
+        { hex: '#ffb866', soft: 'rgba(255, 184, 102, 0.5)' },
+        { hex: '#d59bff', soft: 'rgba(213, 155, 255, 0.5)' },
       ];
 
       function getTreeMetrics() {
@@ -1151,7 +783,6 @@
         return { sx: cx + x * scale, sy: y, scale, z };
       }
 
-      // 3D 松枝微光点
       const pineNeedles = Array.from({ length: 420 }, () => ({
         t: Math.pow(Math.random(), 0.72),
         angle: Math.random() * Math.PI * 2,
@@ -1160,7 +791,6 @@
         shade: Math.random(),
       }));
 
-      // 180 颗双螺旋 3D LED 彩灯珠
       const ledBeads = [];
       for (let strand = 0; strand < 2; strand++) {
         for (let i = 0; i < 90; i++) {
@@ -1215,48 +845,41 @@
         el.style.left = `${Math.max(110, Math.min(W - 110, x))}px`;
         el.style.top = `${Math.max(85, y - 16)}px`;
         document.body.appendChild(el);
-        setTimeout(() => el.remove(), 2450);
+        setTimeout(() => el.remove(), 2500);
       }
 
       // =========================================================================
-      // 4. 构建 16 只不同姿势的旋转 LED 奶蛙 + 树顶神圣天使奶蛙
+      // 4. 抠图奶蛙节点管理 + 「🎲 换一批奶蛙」无重复抽签系统
       // =========================================================================
-      let useRealGallery = true; // true: 正版 Naiwa Hub 图片 LED 挂球 + 透明立绘；false: 纯透明矢量立体奶蛙
+      let baubleFrameMode = false; // 默认 false = 纯透明抠图发光模式！
       const naiwaItems = [];
+      let batchNumber = 1;
+      let currentBatchFiles = new Set();
 
-      function renderNodeVisual(item) {
-        const bodyEl = item.bodyEl;
-        const data = item.data;
-
-        if (!useRealGallery) {
-          item.el.classList.add('is-cutout');
-          bodyEl.className = 'naiwa-body cutout-mode';
-          bodyEl.innerHTML = buildAuthenticNaiwaSVG(data.pose);
-          return;
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
         }
+        return copy;
+      }
 
-        // 真实 Naiwa Hub 图库模式
-        if (data.cutout) {
-          item.el.classList.add('is-cutout');
-          bodyEl.className = 'naiwa-body cutout-mode';
-        } else {
-          item.el.classList.remove('is-cutout');
-          bodyEl.className = 'naiwa-body bauble-mode';
+      // 优先抽取当前树上没有出现过的新姿势，确保每次「换一批」都耳目一新！
+      function pickFreshBatch(count) {
+        const unseen = shuffleArray(NAIWA_POOL.filter(x => !currentBatchFiles.has(x.file)));
+        const seen = shuffleArray(NAIWA_POOL.filter(x => currentBatchFiles.has(x.file)));
+        const combined = unseen.concat(seen);
+        const picked = [];
+        for (let i = 0; i < count; i++) {
+          picked.push(combined[i % combined.length]);
         }
-        bodyEl.innerHTML = '';
-        const img = document.createElement('img');
-        img.className = 'naiwa-img';
-        img.alt = data.title;
-        img.referrerPolicy = 'no-referrer';
-        img.decoding = 'async';
-        img.src = data.url;
-        // 离线或图片加载失败时，自动无缝回退到正版外观还原的立体奶蛙 SVG！
-        img.onerror = () => {
-          item.el.classList.add('is-cutout');
-          bodyEl.className = 'naiwa-body cutout-mode';
-          bodyEl.innerHTML = buildAuthenticNaiwaSVG(data.pose);
-        };
-        bodyEl.appendChild(img);
+        currentBatchFiles = new Set(picked.map(x => x.file));
+        return picked;
+      }
+
+      function applyNodeStyle(item) {
+        item.bodyEl.classList.toggle('bauble-mode', baubleFrameMode && !item.isTopper);
       }
 
       function createNaiwaNode(data, index, totalCount, isTopper = false) {
@@ -1275,14 +898,18 @@
         node.innerHTML = `
           <div class="naiwa-led-aura"></div>
           ${topperStarHTML}
-          ${isTopper ? '' : '<div class="naiwa-led-ring"></div><div class="bauble-cap"></div>'}
-          <div class="naiwa-body"></div>
+          <div class="naiwa-body">
+            <img class="naiwa-img" src="${data.file}" alt="${data.title}" decoding="async" />
+          </div>
         `;
 
         const bodyEl = node.querySelector('.naiwa-body');
+        const imgEl = node.querySelector('.naiwa-img');
+
         const item = {
           el: node,
           bodyEl,
+          imgEl,
           data,
           t,
           baseAngle,
@@ -1290,7 +917,7 @@
           isTopper
         };
 
-        renderNodeVisual(item);
+        applyNodeStyle(item);
 
         node.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -1298,7 +925,7 @@
           void node.offsetWidth;
           node.classList.add('boing');
           playNaiwaPop();
-          showBubble(e.clientX, e.clientY, `【${data.title}】${data.line}`);
+          showBubble(e.clientX, e.clientY, `【${item.data.title}】${item.data.line}`);
           spawnBurst(e.clientX, e.clientY, isTopper ? 28 : 18, ['🐸', '✨', '⭐', '💛', '🎄']);
           beatPulse = 1.0;
         });
@@ -1308,15 +935,43 @@
         return item;
       }
 
-      // 初始放置 16 只不同姿势的正版奶蛙 + 1 只树顶神圣天使奶蛙
+      // 初始放置 16 只随机不重复抠图奶蛙 + 1 只树顶神圣天使奶蛙
       const INITIAL_COUNT = 16;
+      const firstBatch = pickFreshBatch(INITIAL_COUNT);
       for (let i = 0; i < INITIAL_COUNT; i++) {
-        createNaiwaNode(NAIWA_GALLERY[i % NAIWA_GALLERY.length], i, INITIAL_COUNT, false);
+        createNaiwaNode(firstBatch[i], i, INITIAL_COUNT, false);
       }
       createNaiwaNode(NAIWA_TOPPER, 0, 1, true);
 
+      // 🎲 换一批奶蛙！
+      document.getElementById('btn-swap').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const orbiters = naiwaItems.filter(it => !it.isTopper);
+        const fresh = pickFreshBatch(orbiters.length);
+        batchNumber++;
+
+        orbiters.forEach((item, idx) => {
+          const nextData = fresh[idx];
+          setTimeout(() => {
+            item.data = nextData;
+            item.imgEl.src = nextData.file;
+            item.imgEl.alt = nextData.title;
+            item.el.classList.remove('swapping');
+            void item.el.offsetWidth;
+            item.el.classList.add('swapping');
+          }, idx * 24);
+        });
+
+        // 顺手给个优雅的加速旋转特效
+        dragVelocity += 0.06 * spinDir;
+        beatPulse = 1.2;
+        playSwapFanfare();
+        spawnBurst(W / 2, H * 0.48, 34, ['🎲', '🐸', '✨', '⭐', '💛']);
+        showBubble(W / 2, 122, `🎲 已换上第 ${batchNumber} 批 ${orbiters.length} 只新姿势抠图奶蛙！（共 ${NAIWA_POOL.length} 种）`);
+      });
+
       // =========================================================================
-      // 5. 交互控制：拖拽旋转、切换图库/透明裸娃、LED 灯光秀、新增奶蛙
+      // 5. 交互控制
       // =========================================================================
       let globalAngle = 0;
       let spinDir = 1;
@@ -1350,14 +1005,13 @@
         document.body.classList.remove('dragging');
       });
 
-      const btnStyle = document.getElementById('btn-style');
-      btnStyle.addEventListener('click', (e) => {
+      const btnFrame = document.getElementById('btn-frame');
+      btnFrame.addEventListener('click', (e) => {
         e.stopPropagation();
-        useRealGallery = !useRealGallery;
-        btnStyle.textContent = useRealGallery ? '🖼️ 真实奶蛙图库' : '🐸 透明立体奶蛙';
-        naiwaItems.forEach(renderNodeVisual);
+        baubleFrameMode = !baubleFrameMode;
+        btnFrame.textContent = baubleFrameMode ? '🔮 透明水晶球' : '🐸 纯透明抠图';
+        naiwaItems.forEach(applyNodeStyle);
         playNaiwaPop();
-        showBubble(W / 2, 118, useRealGallery ? '已切换：Naiwa Hub 正版多姿势奶蛙 LED 挂球！' : '已切换：无框透明发光 LED 奶蛙模式！');
       });
 
       document.getElementById('btn-spin').addEventListener('click', (e) => {
@@ -1392,24 +1046,26 @@
         showBubble(W / 2, H * 0.26, '圣诞魔法暴雪来袭！❄️🐸');
       });
 
-      let extraPtr = INITIAL_COUNT;
       document.getElementById('btn-add').addEventListener('click', (e) => {
         e.stopPropagation();
-        if (naiwaItems.length >= 29) {
-          showBubble(W / 2, 118, '圣诞树已经挂满 28 只发光奶蛙啦~ 🐸🎄');
+        const orbitersCount = naiwaItems.length - 1;
+        if (orbitersCount >= 28) {
+          showBubble(W / 2, 118, '圣诞树已经挂满 28 只发光抠图奶蛙啦~ 🐸🎄');
           return;
         }
-        const data = NAIWA_GALLERY[extraPtr % NAIWA_GALLERY.length];
-        extraPtr++;
-        const item = createNaiwaNode(data, extraPtr, extraPtr + 1, false);
+        const unseen = NAIWA_POOL.filter(x => !currentBatchFiles.has(x.file));
+        const poolSrc = unseen.length ? unseen : NAIWA_POOL;
+        const data = poolSrc[Math.floor(Math.random() * poolSrc.length)];
+        currentBatchFiles.add(data.file);
+        const item = createNaiwaNode(data, orbitersCount, orbitersCount + 1, false);
         item.t = 0.2 + Math.random() * 0.74;
         item.baseAngle = -globalAngle + (Math.random() - 0.5) * 0.7;
+        item.el.classList.add('swapping');
         playNaiwaPop();
         spawnBurst(W / 2, H * 0.5, 22, ['🐸', '✨', '💛', '⭐']);
-        showBubble(W / 2, H * 0.36, `新挂上一只【${data.title}】加入 LED 旋转队列！`);
+        showBubble(W / 2, H * 0.36, `新加入一只【${data.title}】一起发光转圈圈！`);
       });
 
-      // 计算 LED 颜色与亮度波形
       function computeLEDState(timeSec, tHeight, indexOffset) {
         if (ledMode === 'warm') {
           const pulse = 0.65 + 0.35 * Math.sin(timeSec * 3.4 + indexOffset * 0.8);
@@ -1425,7 +1081,6 @@
           const power = Math.min(1.15, 0.42 + beatPulse * 0.78 + 0.14 * Math.sin(timeSec * 8 + indexOffset));
           return { hex: c.hex, soft: c.soft, power };
         }
-        // 默认 chase：圣诞树螺旋追光 LED
         const wave = Math.sin(timeSec * 4.3 - tHeight * 8.5 + indexOffset * 0.52);
         const c = LED_PALETTE[(indexOffset + Math.floor(timeSec * 0.85)) % LED_PALETTE.length];
         const power = 0.5 + 0.5 * (wave * 0.5 + 0.5) + beatPulse * 0.22;
@@ -1447,7 +1102,6 @@
         const { cx, topY, treeH, baseR } = getTreeMetrics();
         const botY = topY + treeH;
 
-        // 6.1 背景星空、底光倒影与飘雪
         bgCtx.clearRect(0, 0, W, H);
         for (const s of bgStars) {
           const a = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(timeSec * 2.2 + s.p));
@@ -1480,11 +1134,9 @@
           bgCtx.fill();
         }
 
-        // 6.2 树体 3D 核心 + 前后半圈 LED 灯串
         backCtx.clearRect(0, 0, W, H);
         frontCtx.clearRect(0, 0, W, H);
 
-        // 树干
         backCtx.save();
         const trunkW = Math.max(28, baseR * 0.2);
         const trunkGrad = backCtx.createLinearGradient(cx - trunkW / 2, botY, cx + trunkW / 2, botY);
@@ -1496,7 +1148,6 @@
         backCtx.roundRect(cx - trunkW / 2, botY - 8, trunkW, 44, 8);
         backCtx.fill();
 
-        // 翡翠绿半透明圆锥树体
         const coneGrad = backCtx.createLinearGradient(cx, topY, cx, botY);
         coneGrad.addColorStop(0, 'rgba(90, 214, 146, 0.54)');
         coneGrad.addColorStop(0.5, 'rgba(42, 158, 102, 0.48)');
@@ -1510,7 +1161,6 @@
         backCtx.fill();
         backCtx.restore();
 
-        // 3D 旋转松针粒子
         for (const p of pineNeedles) {
           const ang = p.angle + globalAngle;
           const r = p.t * baseR * 0.95 * p.jitterR;
@@ -1526,7 +1176,6 @@
           ctx.fill();
         }
 
-        // 3D 双螺旋 LED 彩灯珠
         for (let i = 0; i < ledBeads.length; i++) {
           const b = ledBeads[i];
           const ang = b.angle + globalAngle;
@@ -1559,8 +1208,7 @@
           ctx.restore();
         }
 
-        // 6.3 更新每一只 3D 旋转 LED 奶蛙的位置、层级与实时发光
-        const baseScaleUnit = Math.min(1.06, Math.max(0.68, treeH / 490));
+        const baseScaleUnit = Math.min(1.08, Math.max(0.7, treeH / 480));
 
         for (let i = 0; i < naiwaItems.length; i++) {
           const item = naiwaItems[i];
@@ -1570,7 +1218,7 @@
             const led = computeLEDState(timeSec, 0, 0);
             item.el.style.zIndex = 220;
             item.el.style.opacity = '1';
-            item.el.style.transform = `translate3d(${cx.toFixed(1)}px, ${(topY - 12 + bob).toFixed(1)}px, 0) scale(${(baseScaleUnit * 1.05).toFixed(3)}) rotate(${tilt.toFixed(1)}deg)`;
+            item.el.style.transform = `translate3d(${cx.toFixed(1)}px, ${(topY - 12 + bob).toFixed(1)}px, 0) scale(${(baseScaleUnit * 1.06).toFixed(3)}) rotate(${tilt.toFixed(1)}deg)`;
             item.el.style.setProperty('--led-color', led.hex);
             item.el.style.setProperty('--led-soft', led.soft);
             item.el.style.setProperty('--led-power', (0.78 + led.power * 0.32).toFixed(2));
@@ -1581,10 +1229,10 @@
           }
 
           const ang = item.baseAngle + globalAngle;
-          const r = item.t * baseR * 1.06 + 14;
+          const r = item.t * baseR * 1.06 + 15;
           const x = Math.sin(ang) * r;
           const z = Math.cos(ang) * r;
-          const bob = Math.sin(timeSec * 3.0 + item.bobPhase) * 4.2;
+          const bob = Math.sin(timeSec * 3.0 + item.bobPhase) * 4.4;
           const y = topY + 16 + item.t * (treeH - 20) + bob;
 
           const proj = project3D(x, y, z, cx);
@@ -1607,11 +1255,10 @@
           item.el.style.setProperty('--led-soft', led.soft);
           item.el.style.setProperty('--led-power', (led.power * (0.58 + depthFactor * 0.48)).toFixed(2));
           item.el.style.setProperty('--led-scale', (0.88 + led.power * 0.34).toFixed(2));
-          item.el.style.setProperty('--led-blur', `${(8 + led.power * 13).toFixed(1)}px`);
+          item.el.style.setProperty('--led-blur', `${(9 + led.power * 14).toFixed(1)}px`);
           item.el.style.setProperty('--led-bright', (0.94 + led.power * 0.26).toFixed(2));
         }
 
-        // 6.4 点击火花粒子
         fxCtx.clearRect(0, 0, W, H);
         for (let i = bursts.length - 1; i >= 0; i--) {
           const p = bursts[i];
