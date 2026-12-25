@@ -1169,9 +1169,9 @@
       let globalAngle = 0;
       let spinDir = 1;
       const SPIN_SPEEDS = [
-        { speed: 0.0085, label: '🌀 正常' },
-        { speed: 0.021,  label: '🌀 狂飙' },
-        { speed: 0.0,    label: '⏸️ 暂停' },
+        { speed: 0.30, label: '🌀 正常' },
+        { speed: 0.78, label: '🌀 欢快' },
+        { speed: 0.0,  label: '⏸️ 暂停' },
       ];
       let spinModeIdx = 0;
       let dragVelocity = 0;
@@ -1509,8 +1509,8 @@
         topperBoing = Math.max(0, topperBoing - dt * 2.6);
 
         if (!isDragging) {
-          globalAngle += SPIN_SPEEDS[spinModeIdx].speed * spinDir + dragVelocity;
-          dragVelocity *= 0.93;
+          globalAngle += SPIN_SPEEDS[spinModeIdx].speed * dt * spinDir + dragVelocity;
+          dragVelocity *= Math.pow(0.93, dt * 60);
         }
 
         // 更大更有气势的圣诞树基础尺寸 × 用户滑动条缩放比例 treeZoom！
