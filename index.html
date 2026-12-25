@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>🐸🎄 旋转 LED 奶蛙圣诞树 · 极光雪夜版</title>
+  <title>🐸🎄 Merry Christmas · 旋转 LED 奶蛙圣诞树</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
   <style>
     :root {
       --panel-bg: rgba(255, 248, 230, 0.13);
@@ -41,6 +44,54 @@
       display: block;
     }
 
+    /* 背景正中顶部花体 Merry Christmas 鎏金字标 */
+    .hero-greeting {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      pointer-events: none;
+      text-align: center;
+      line-height: 1.08;
+      white-space: nowrap;
+      padding: 4px 18px;
+    }
+
+    .hero-greeting .script-text {
+      font-family: "Great Vibes", "Brush Script MT", "Segoe Script", "Snell Roundhand", "Apple Chancery", cursive;
+      font-size: clamp(38px, 4.9vw, 68px);
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      background: linear-gradient(
+        100deg,
+        #fff7d6 0%,
+        #ffd970 22%,
+        #fffdf2 46%,
+        #ffbe73 70%,
+        #ffeaa0 88%,
+        #fff7d6 100%
+      );
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter:
+        drop-shadow(0 0 12px rgba(255, 224, 128, 0.72))
+        drop-shadow(0 0 28px rgba(255, 174, 110, 0.36))
+        drop-shadow(0 3px 6px rgba(6, 10, 28, 0.6));
+      animation: goldShimmer 5.5s linear infinite, greetingFloat 4.2s ease-in-out infinite;
+      display: inline-block;
+    }
+
+    @keyframes goldShimmer {
+      to { background-position: 220% center; }
+    }
+
+    @keyframes greetingFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+
     .top-bar {
       position: fixed;
       top: 12px;
@@ -61,13 +112,14 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-radius: 20px;
-      padding: 9px 16px;
+      padding: 8px 14px;
       box-shadow: 0 10px 28px rgba(5, 7, 22, 0.45);
+      max-width: 265px;
     }
 
     .title-card h1 {
       margin: 0;
-      font-size: clamp(16px, 2.2vw, 22px);
+      font-size: clamp(15px, 1.6vw, 19px);
       font-weight: 900;
       letter-spacing: 0.03em;
       background: linear-gradient(90deg, #ffe26a, #9ef79e, #ff9ebb, #8fe6ff, #ffe26a);
@@ -83,7 +135,7 @@
 
     .title-card p {
       margin: 2px 0 0;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-sub);
     }
 
@@ -92,7 +144,8 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: flex-end;
-      gap: 7px;
+      gap: 6px;
+      max-width: 390px;
     }
 
     .pill-btn {
@@ -103,8 +156,8 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-radius: 999px;
-      padding: 8px 13px;
-      font-size: 12.5px;
+      padding: 7px 12px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -137,7 +190,7 @@
 
     #audio-unlock-banner {
       position: fixed;
-      top: 76px;
+      top: 90px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 30;
@@ -207,7 +260,7 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      padding: 7px 13px;
+      padding: 7px 14px;
       max-width: calc(100vw - 18px);
       overflow-x: auto;
       scrollbar-width: none;
@@ -253,6 +306,67 @@
       flex: 0 0 auto;
     }
 
+    /* 圣诞树放大/缩小滑动条组件 */
+    .zoom-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1.5px solid rgba(255, 240, 200, 0.24);
+      white-space: nowrap;
+      flex: 0 0 auto;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .zoom-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 92px;
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255, 224, 102, 0.45), rgba(140, 242, 154, 0.85));
+      outline: none;
+      cursor: pointer;
+    }
+
+    .zoom-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fffdf4, #ffe066 65%, #ff9f43 100%);
+      border: 2px solid #fff;
+      box-shadow: 0 0 10px rgba(255, 224, 102, 0.85);
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    .zoom-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    .zoom-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffe066;
+      border: 2px solid #fff;
+      box-shadow: 0 0 10px rgba(255, 224, 102, 0.85);
+      cursor: pointer;
+    }
+
+    .zoom-val {
+      min-width: 36px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: #ffe27a;
+    }
+
     .status-hint {
       position: fixed;
       bottom: 62px;
@@ -269,9 +383,25 @@
       white-space: nowrap;
     }
 
+    @media (max-width: 1120px) {
+      .hero-greeting {
+        top: 66px;
+      }
+      .hero-greeting .script-text {
+        font-size: clamp(32px, 5.2vw, 52px);
+      }
+      #audio-unlock-banner {
+        top: 126px;
+      }
+    }
+
     @media (max-width: 640px) {
       .title-card p { display: none; }
-      .pill-btn { padding: 6px 10px; font-size: 11.5px; }
+      .title-card { padding: 7px 11px; }
+      .pill-btn { padding: 6px 9px; font-size: 11px; }
+      .hero-greeting { top: 84px; }
+      .hero-greeting .script-text { font-size: 34px; }
+      .zoom-slider { width: 72px; }
       .status-hint { font-size: 10.5px; bottom: 60px; }
     }
   </style>
@@ -279,31 +409,42 @@
 <body>
   <canvas id="scene"></canvas>
 
+  <!-- 背景正中顶部花体 Merry Christmas -->
+  <div class="hero-greeting" aria-hidden="true">
+    <span class="script-text">Merry Christmas</span>
+  </div>
+
   <header class="top-bar">
     <div class="title-card">
       <h1>🐸🎄 旋转 LED 奶蛙圣诞树</h1>
-      <p id="sub-status">极光雪村圣诞夜 × 28 只环绕抠图奶蛙 × 200 只大仓库零卡顿换一批</p>
+      <p id="sub-status">40 只抠图奶蛙 × 200 只大仓库零卡顿换一批</p>
     </div>
     <div class="controls">
       <button class="pill-btn swap-highlight" id="btn-swap">🎲 换一批奶蛙</button>
-      <button class="pill-btn" id="btn-density">🎄 数量: 28只</button>
-      <button class="pill-btn active" id="btn-music">🎵 圣诞曲播放中</button>
+      <button class="pill-btn" id="btn-density">🎄 数量: 40只</button>
+      <button class="pill-btn active" id="btn-music">🎵 圣诞曲</button>
       <button class="pill-btn" id="btn-song">🎼 铃儿响叮当</button>
-      <button class="pill-btn" id="btn-spin">🌀 旋转: 正常</button>
+      <button class="pill-btn" id="btn-spin">🌀 正常</button>
       <button class="pill-btn" id="btn-snow">❄️ 暴雪</button>
     </div>
   </header>
 
   <button id="audio-unlock-banner" type="button">🎵 轻点屏幕任意位置，立即响起圣诞主题曲！</button>
-  <div class="status-hint" id="vault-status">✨ 左右拖动屏幕旋转 · 正在后台静默预热 200 只奶蛙大仓库…</div>
+  <div class="status-hint" id="vault-status">✨ 左右拖动旋转 · 底部滑条可自由缩放圣诞树大小</div>
 
-  <nav class="bottom-dock" aria-label="LED灯光模式">
-    <button class="dock-chip active" data-led="chase">🌈 螺旋追光 LED</button>
+  <nav class="bottom-dock" aria-label="LED灯光与缩放控制">
+    <button class="dock-chip active" data-led="chase">🌈 螺旋追光</button>
     <button class="dock-chip" data-led="beat">🎶 节拍闪耀</button>
     <button class="dock-chip" data-led="rainbow">💫 彩虹呼吸</button>
     <button class="dock-chip" data-led="warm">🕯️ 暖金星光</button>
     <div class="dock-sep"></div>
-    <button class="dock-chip" id="btn-reverse">🔁 反向旋转</button>
+    <div class="zoom-control" title="拖动滑动条放大或缩小圣诞树">
+      <span>🎄 大小</span>
+      <input id="tree-zoom" class="zoom-slider" type="range" min="0.70" max="1.60" step="0.02" value="1.12" />
+      <span id="tree-zoom-val" class="zoom-val">112%</span>
+    </div>
+    <div class="dock-sep"></div>
+    <button class="dock-chip" id="btn-reverse">🔁 反向</button>
   </nav>
 
   <script>
@@ -459,13 +600,13 @@
         const running = musicEnabled && audioCtx && audioCtx.state === 'running';
         btnMusic.classList.toggle('active', musicEnabled);
         if (!musicEnabled) {
-          btnMusic.textContent = '🔇 已暂停';
+          btnMusic.textContent = '🔇 静音';
           unlockBanner.classList.remove('show');
         } else if (running) {
-          btnMusic.textContent = '🎵 圣诞曲播放中';
+          btnMusic.textContent = '🎵 圣诞曲';
           unlockBanner.classList.remove('show');
         } else {
-          btnMusic.textContent = '🎵 点击发声';
+          btnMusic.textContent = '🎵 发声';
           unlockBanner.classList.add('show');
         }
       }
@@ -595,9 +736,9 @@
 
       function updateVaultHint() {
         if (readyCount >= POOL_LEN) {
-          vaultStatusEl.textContent = `✨ ${POOL_LEN} 只抠图奶蛙大仓库已预热就绪 · 点「🎲 换一批奶蛙」丝滑瞬切！`;
-        } else if (readyCount % 20 === 0) {
-          vaultStatusEl.textContent = `✨ 左右拖动旋转 · 奶蛙大仓库后台预热中 (${readyCount}/${POOL_LEN})，已可随时换一批`;
+          vaultStatusEl.textContent = `✨ ${POOL_LEN} 只奶蛙大仓库已就绪 · 拖动底部滑条可自由缩放圣诞树大小`;
+        } else if (readyCount % 25 === 0) {
+          vaultStatusEl.textContent = `✨ 左右拖动旋转 · 大仓库静默预热中 (${readyCount}/${POOL_LEN}) · 底部滑条可缩放树体`;
         }
       }
 
@@ -615,7 +756,7 @@
       }
 
       // =========================================================================
-      // 3. 预渲染高速 LED 发光印章 + 离屏缓存童话雪夜背景（极光 + 雪山 + 暖光木屋村）
+      // 3. 预渲染高速 LED 发光印章
       // =========================================================================
       const LED_COLORS = [
         [255, 224, 96],   // 暖金
@@ -673,7 +814,7 @@
       }
 
       // =========================================================================
-      // 4. 画布初始化 + 离屏缓存「极光雪山 + 暖灯木屋圣诞小镇」氛围背景
+      // 4. 画布初始化 + 离屏缓存极光雪夜与暖光木屋村背景
       // =========================================================================
       const canvas = document.getElementById('scene');
       const ctx = canvas.getContext('2d', { alpha: false });
@@ -683,7 +824,6 @@
       let W = window.innerWidth;
       let H = window.innerHeight;
       let DPR = Math.min(window.devicePixelRatio || 1, 2);
-      // 记录暖光木屋窗户位置，供实时微弱烛光呼吸动画！
       let cabinWindows = [];
       let chimneys = [];
 
@@ -709,18 +849,15 @@
         const w = 44 * sc;
         const h = 28 * sc;
         const roofH = 20 * sc;
-        // 烟囱
         const chX = x + w * 0.26;
         const chY = baseY - h - roofH * 0.85;
         g.fillStyle = '#241e3a';
         g.fillRect(chX, chY, 7 * sc, 16 * sc);
         chimneys.push({ x: chX + 3.5 * sc, y: chY, sc });
 
-        // 木屋主体
         g.fillStyle = '#1b1733';
         g.fillRect(x - w / 2, baseY - h, w, h);
 
-        // 覆雪尖屋顶
         g.fillStyle = '#262447';
         g.beginPath();
         g.moveTo(x - w * 0.62, baseY - h + 2);
@@ -729,7 +866,6 @@
         g.closePath();
         g.fill();
 
-        // 屋顶厚积雪描边
         g.strokeStyle = 'rgba(232, 244, 255, 0.72)';
         g.lineWidth = Math.max(2, 3.4 * sc);
         g.lineCap = 'round';
@@ -739,14 +875,12 @@
         g.lineTo(x + w * 0.60, baseY - h + 1);
         g.stroke();
 
-        // 两扇亮暖灯的小木窗（记录坐标给每帧呼吸柔光）
         const winY = baseY - h * 0.62;
         const winSize = 8 * sc;
         [-w * 0.22, w * 0.22].forEach(dx => {
           const wx = x + dx - winSize / 2;
           g.fillStyle = '#ffd670';
           g.fillRect(wx, winY, winSize, winSize * 1.15);
-          // 窗格十字
           g.strokeStyle = '#6e4520';
           g.lineWidth = Math.max(1, 1.2 * sc);
           g.beginPath();
@@ -767,7 +901,6 @@
         cabinWindows = [];
         chimneys = [];
 
-        // 1. 深邃童话圣诞夜空渐变（顶部靛蓝星夜 -> 地平线梦幻紫玫瑰暖雾）
         const sky = g.createLinearGradient(0, 0, 0, H);
         sky.addColorStop(0.00, '#070b1e');
         sky.addColorStop(0.32, '#111a3d');
@@ -777,9 +910,9 @@
         g.fillStyle = sky;
         g.fillRect(0, 0, W, H);
 
-        // 2. 柔光冬夜满月 / 弯月光环（左上天空）
+        // 左上柔光冬夜满月
         const moonX = Math.max(76, W * 0.14);
-        const moonY = Math.max(96, H * 0.17);
+        const moonY = Math.max(115, H * 0.19);
         const moonR = Math.min(34, Math.max(22, W * 0.025));
 
         const moonHalo = g.createRadialGradient(moonX, moonY, moonR * 0.4, moonX, moonY, moonR * 6.5);
@@ -801,7 +934,7 @@
         g.arc(moonX, moonY, moonR, 0, Math.PI * 2);
         g.fill();
 
-        // 3. 远景连绵雪山剪影
+        // 远景连绵雪山
         const horizonY = H * 0.78;
         const mtnGrad = g.createLinearGradient(0, horizonY - 140, 0, horizonY + 40);
         mtnGrad.addColorStop(0, 'rgba(62, 78, 138, 0.55)');
@@ -818,7 +951,7 @@
         g.closePath();
         g.fill();
 
-        // 4. 中景起伏雪坡 + 远方圣诞松树林 + 温暖亮灯小木屋村！
+        // 中景雪坡 + 松林 + 暖灯木屋村
         const midHillY = H * 0.82;
         const midGrad = g.createLinearGradient(0, midHillY - 35, 0, H);
         midGrad.addColorStop(0, '#2a3763');
@@ -833,7 +966,6 @@
         g.closePath();
         g.fill();
 
-        // 远景松林剪影（左右两侧避开正中主树，烘托舞台纵深感）
         const pineSpots = [
           [0.04, 52], [0.09, 68], [0.15, 44], [0.22, 58], [0.29, 42],
           [0.71, 44], [0.78, 62], [0.85, 50], [0.91, 70], [0.96, 48],
@@ -844,9 +976,8 @@
           drawSilhouettePine(g, px, py + 12, ph, ph * 0.62, '#131d3d');
         }
 
-        // 左右雪坡上温馨亮灯的圣诞小木屋（桌面/宽屏多画几座，手机画左右各一座）
         const cabinSpecs = W > 680
-          ? [[0.12, 0.95], [0.23, 0.72], [0.77, 0.76], [0.88, 0.98]]
+          ? [[0.11, 0.96], [0.22, 0.74], [0.78, 0.76], [0.89, 0.98]]
           : [[0.13, 0.72], [0.87, 0.72]];
         for (const [rx, sc] of cabinSpecs) {
           const cx0 = W * rx;
@@ -854,8 +985,8 @@
           drawCozyCabin(g, cx0, cy0 + 8, sc);
         }
 
-        // 5. 前景柔和月光积雪坡（托住圣诞树与礼盒）
-        const fgHillY = H * 0.86;
+        // 前景柔和月光积雪坡
+        const fgHillY = H * 0.87;
         const snowGrad = g.createLinearGradient(0, fgHillY - 20, 0, H);
         snowGrad.addColorStop(0.0, 'rgba(220, 236, 255, 0.24)');
         snowGrad.addColorStop(0.35, 'rgba(165, 195, 235, 0.16)');
@@ -870,7 +1001,6 @@
         g.closePath();
         g.fill();
 
-        // 雪坡顶部一丝柔和月光冷白高光
         g.strokeStyle = 'rgba(235, 246, 255, 0.26)';
         g.lineWidth = 2;
         g.beginPath();
@@ -893,11 +1023,12 @@
       resizeCanvas();
 
       // =========================================================================
-      // 5. 经典优雅螺旋排布（默认 28 只，完美衬托经典圣诞树！）
+      // 5. 默认 40 只经典螺旋排布 + 可缩放圣诞树
       // =========================================================================
-      const DENSITIES = [28, 40, 20];
+      const DENSITIES = [40, 60, 28];
       let densityIdx = 0;
       let activeCount = DENSITIES[densityIdx];
+      let treeZoom = 1.12; // 默认已适度放大，滑动条支持 70% ~ 160% 自由缩放
       let slots = [];
       let currentPoolSet = new Set();
       let batchCount = 1;
@@ -915,7 +1046,7 @@
         for (let i = 0; i < POOL_LEN; i++) {
           if (!requireReady || loadingState[i] === 2) allIdx.push(i);
         }
-        const source = allIdx.length >= Math.min(count, 28) ? allIdx : Array.from({ length: POOL_LEN }, (_, i) => i);
+        const source = allIdx.length >= Math.min(count, 40) ? allIdx : Array.from({ length: POOL_LEN }, (_, i) => i);
         const unseen = shuffleIndices(source.filter(i => !currentPoolSet.has(i)));
         const seen = shuffleIndices(source.filter(i => currentPoolSet.has(i)));
         const combined = unseen.concat(seen);
@@ -931,7 +1062,7 @@
         const nextSlots = new Array(count);
         for (let i = 0; i < count; i++) {
           const u = i / Math.max(1, count - 1);
-          const t = 0.15 + Math.pow(u, 0.84) * 0.80;
+          const t = 0.14 + Math.pow(u, 0.80) * 0.82;
           const baseAngle = i * 2.18;
           nextSlots[i] = {
             t,
@@ -948,13 +1079,13 @@
         }
         slots = nextSlots;
         document.getElementById('sub-status').textContent =
-          `极光雪村圣诞夜 × ${count} 只环绕抠图奶蛙 × ${POOL_LEN} 只大仓库零卡顿换一批`;
+          `${count} 只抠图奶蛙 × ${POOL_LEN} 只大仓库零卡顿换一批`;
       }
 
       buildSlots(activeCount);
       setTimeout(pumpBackgroundLoader, 200);
 
-      // 动态氛围元素：繁星、流星、飘浮圣诞暖光散景、多景深雪花、烟囱柔烟
+      // 氛围星点、流星、光斑、雪花、松针、LED 灯珠
       const bgStars = Array.from({ length: 105 }, () => ({
         x: Math.random(), y: Math.random() * 0.66,
         r: 0.7 + Math.random() * 1.8, p: Math.random() * Math.PI * 2,
@@ -971,7 +1102,6 @@
         stamp: i % 3 === 0 ? roseBokehStamp : warmBokehStamp,
       }));
 
-      // 远、中、近三层景深飘雪
       const snowFlakes = Array.from({ length: 125 }, (_, i) => {
         const layer = i < 55 ? 0 : (i < 105 ? 1 : 2);
         return {
@@ -994,11 +1124,11 @@
       }));
       const ledBeads = [];
       for (let strand = 0; strand < 2; strand++) {
-        for (let i = 0; i < 105; i++) {
-          const t = i / 104;
+        for (let i = 0; i < 110; i++) {
+          const t = i / 109;
           ledBeads.push({
             t,
-            angle: t * Math.PI * 2 * 4.8 + strand * Math.PI,
+            angle: t * Math.PI * 2 * 4.9 + strand * Math.PI,
             seed: i + strand * 3,
             size: 4.5 + t * 3.8,
           });
@@ -1028,20 +1158,20 @@
         el.className = 'speech-bubble';
         el.textContent = text;
         el.style.left = `${Math.max(115, Math.min(W - 115, x))}px`;
-        el.style.top = `${Math.max(82, y - 16)}px`;
+        el.style.top = `${Math.max(92, y - 16)}px`;
         document.body.appendChild(el);
         setTimeout(() => el.remove(), 2350);
       }
 
       // =========================================================================
-      // 6. 交互控制
+      // 6. 交互控制（含圣诞树实时缩放滑动条）
       // =========================================================================
       let globalAngle = 0;
       let spinDir = 1;
       const SPIN_SPEEDS = [
-        { speed: 0.0085, label: '🌀 旋转: 正常' },
-        { speed: 0.021,  label: '🌀 旋转: 狂飙' },
-        { speed: 0.0,    label: '⏸️ 旋转: 暂停' },
+        { speed: 0.0085, label: '🌀 正常' },
+        { speed: 0.021,  label: '🌀 狂飙' },
+        { speed: 0.0,    label: '⏸️ 暂停' },
       ];
       let spinModeIdx = 0;
       let dragVelocity = 0;
@@ -1052,6 +1182,15 @@
       let blizzardBoost = 0;
       let topperBoing = 0;
       let topperScreen = { x: 0, y: 0, r: 54 };
+
+      // 🎄 圣诞树放大/缩小滑动条
+      const zoomSlider = document.getElementById('tree-zoom');
+      const zoomValEl = document.getElementById('tree-zoom-val');
+      zoomSlider.addEventListener('pointerdown', e => e.stopPropagation());
+      zoomSlider.addEventListener('input', e => {
+        treeZoom = parseFloat(e.target.value) || 1.12;
+        zoomValEl.textContent = `${Math.round(treeZoom * 100)}%`;
+      });
 
       function triggerZeroLagSwap() {
         const fresh = pickFreshIndices(slots.length, readyCount >= slots.length);
@@ -1067,8 +1206,8 @@
         dragVelocity += 0.055 * spinDir;
         beatPulse = 1.15;
         playSwapFanfare();
-        spawnBurst(W * 0.5, H * 0.46, 34);
-        showBubble(W * 0.5, 118, `🎲 已从 ${POOL_LEN} 只大仓库丝滑换上第 ${batchCount} 批（${slots.length} 只新姿势奶蛙）！`);
+        spawnBurst(W * 0.5, H * 0.50, 34);
+        showBubble(W * 0.5, 134, `🎲 已从 ${POOL_LEN} 只大仓库丝滑换上第 ${batchCount} 批（${slots.length} 只新姿势奶蛙）！`);
       }
 
       document.getElementById('btn-swap').addEventListener('click', e => {
@@ -1083,8 +1222,8 @@
         e.currentTarget.textContent = `🎄 数量: ${activeCount}只`;
         buildSlots(activeCount);
         playSwapFanfare();
-        spawnBurst(W * 0.5, H * 0.48, 28);
-        showBubble(W * 0.5, 118, `🎄 已切换为 ${activeCount} 只环绕发光奶蛙！`);
+        spawnBurst(W * 0.5, H * 0.50, 28);
+        showBubble(W * 0.5, 134, `🎄 已切换为 ${activeCount} 只环绕发光奶蛙！`);
       });
 
       document.getElementById('btn-spin').addEventListener('click', e => {
@@ -1115,7 +1254,7 @@
         blizzardBoost = 1.9;
         playNaiwaPop();
         spawnBurst(W * 0.5, H * 0.35, 34);
-        showBubble(W * 0.5, H * 0.26, '❄️ 圣诞魔法大暴雪来袭！');
+        showBubble(W * 0.5, H * 0.28, '❄️ 圣诞魔法大暴雪来袭！');
       });
 
       canvas.addEventListener('pointerdown', e => {
@@ -1144,7 +1283,7 @@
           topperBoing = 1.0;
           playSwapFanfare();
           spawnBurst(mx, my, 30);
-          showBubble(mx, my, '🌟 【神圣天使奶蛙】圣诞快乐，祝你精神状态超稳定！');
+          showBubble(mx, my, '🌟 【神圣天使奶蛙】Merry Christmas！祝你精神状态超稳定！');
           return;
         }
         let hit = null;
@@ -1190,7 +1329,6 @@
         return { aura: paletteAuras[idx], bead: paletteBeads[idx], power: p };
       }
 
-      // 梦幻流动极光带（仅在夜空上方轻柔波动，性能开销极低）
       function drawAurora(timeSec) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
@@ -1225,20 +1363,22 @@
 
         // 树干
         const trunkW = Math.max(30, baseR * 0.20);
+        const trunkH = Math.max(38, treeH * 0.085);
         const trunkGrad = ctx.createLinearGradient(cx - trunkW / 2, botY, cx + trunkW / 2, botY);
         trunkGrad.addColorStop(0, '#5d3826');
         trunkGrad.addColorStop(0.45, '#966146');
         trunkGrad.addColorStop(1, '#4a2a1b');
         ctx.fillStyle = trunkGrad;
         ctx.beginPath();
-        ctx.roundRect(cx - trunkW / 2, botY - 8, trunkW, 46, 8);
+        ctx.roundRect(cx - trunkW / 2, botY - 8, trunkW, trunkH, 8);
         ctx.fill();
 
-        // 树下三个彩色圣诞礼盒
+        // 树下三个彩色圣诞礼盒（随树体缩放同步放大缩小）
+        const gScale = baseR / 225;
         const gifts = [
-          { dx: -baseR * 0.52, dy: 24, w: 32, h: 26, box: '#ff7fa3', rib: '#ffe899' },
-          { dx:  baseR * 0.44, dy: 22, w: 36, h: 28, box: '#6fd3ff', rib: '#ff8fb1' },
-          { dx:  baseR * 0.66, dy: 28, w: 24, h: 20, box: '#ffd966', rib: '#ff6b8b' },
+          { dx: -baseR * 0.52, dy: 24 * gScale, w: 32 * gScale, h: 26 * gScale, box: '#ff7fa3', rib: '#ffe899' },
+          { dx:  baseR * 0.44, dy: 22 * gScale, w: 36 * gScale, h: 28 * gScale, box: '#6fd3ff', rib: '#ff8fb1' },
+          { dx:  baseR * 0.66, dy: 28 * gScale, w: 24 * gScale, h: 20 * gScale, box: '#ffd966', rib: '#ff6b8b' },
         ];
         for (const g of gifts) {
           const gx = cx + g.dx - g.w / 2;
@@ -1280,21 +1420,21 @@
             const xRight = cx + hw - (2 * hw * s) / scallops;
             const xLeft = cx + hw - (2 * hw * (s + 1)) / scallops;
             const xMid = (xRight + xLeft) * 0.5;
-            ctx.quadraticCurveTo(xMid, ty1 + 12, xLeft, ty1 - 8);
+            ctx.quadraticCurveTo(xMid, ty1 + 12 * gScale, xLeft, ty1 - 8);
           }
           ctx.quadraticCurveTo(cx - hw * 0.52, ty0 + (ty1 - ty0) * 0.58, cx, ty0);
           ctx.closePath();
           ctx.fill();
 
           ctx.strokeStyle = 'rgba(245, 255, 248, 0.35)';
-          ctx.lineWidth = 3.2;
+          ctx.lineWidth = Math.max(2.2, 3.2 * gScale);
           ctx.beginPath();
           for (let s = 0; s < scallops; s++) {
             const xRight = cx + hw - (2 * hw * s) / scallops;
             const xLeft = cx + hw - (2 * hw * (s + 1)) / scallops;
             const xMid = (xRight + xLeft) * 0.5;
             if (s === 0) ctx.moveTo(xRight, ty1 - 6);
-            ctx.quadraticCurveTo(xMid, ty1 + 11, xLeft, ty1 - 6);
+            ctx.quadraticCurveTo(xMid, ty1 + 11 * gScale, xLeft, ty1 - 6);
           }
           ctx.stroke();
           ctx.restore();
@@ -1373,20 +1513,22 @@
           dragVelocity *= 0.93;
         }
 
-        const treeH = Math.min(H * 0.66, 550);
-        const baseR = Math.min(W * 0.30, treeH * 0.45, 225);
-        const topY = H * 0.51 - treeH * 0.50;
+        // 更大更有气势的圣诞树基础尺寸 × 用户滑动条缩放比例 treeZoom！
+        const baseTreeH = Math.min(H * 0.68, 590);
+        const baseTreeR = Math.min(W * 0.33, baseTreeH * 0.46, 255);
+        const treeH = baseTreeH * treeZoom;
+        const baseR = baseTreeR * treeZoom;
+        // 锚定在屏幕视觉偏中下（给顶部花体 Merry Christmas 留出呼吸空间）
+        const centerAnchorY = H * 0.545;
+        const topY = centerAnchorY - treeH * 0.48;
         const botY = topY + treeH;
         const cx = W * 0.5;
-        const fov = 740;
+        const fov = 780 * Math.max(0.85, treeZoom);
 
-        // 7.1 一键贴上离屏缓存的童话圣诞夜空 + 月亮 + 雪山 + 松林 + 暖灯木屋村！
+        // 7.1 离屏缓存极光雪夜背景
         ctx.drawImage(bgCache, 0, 0, W, H);
-
-        // 流动梦幻北极光
         drawAurora(timeSec);
 
-        // 闪烁星空
         for (let i = 0; i < bgStars.length; i++) {
           const s = bgStars[i];
           const a = 0.20 + 0.72 * (0.5 + 0.5 * Math.sin(timeSec * s.twinkle + s.p));
@@ -1396,7 +1538,7 @@
           ctx.fill();
         }
 
-        // 偶尔划过夜空的浪漫流星
+        // 流星
         nextShootIn -= dt;
         if (nextShootIn <= 0 && !shootingStar) {
           shootingStar = {
@@ -1431,7 +1573,7 @@
           }
         }
 
-        // 温暖木屋窗户呼吸灯晕 + 柔和飘散炊烟
+        // 木屋暖窗光晕 + 空气散景
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
         for (let i = 0; i < cabinWindows.length; i++) {
@@ -1440,7 +1582,6 @@
           ctx.globalAlpha = flicker;
           ctx.drawImage(warmBokehStamp, w0.x - w0.r, w0.y - w0.r, w0.r * 2, w0.r * 2);
         }
-        // 漂浮的圣诞暖金/粉金空气光斑（Bokeh 氛围）
         for (let i = 0; i < ambientBokehs.length; i++) {
           const bk = ambientBokehs[i];
           const bx = bk.x * W + Math.sin(timeSec * bk.spd + bk.p) * 16;
@@ -1450,7 +1591,7 @@
         }
         ctx.restore();
 
-        // 木屋烟囱轻烟
+        // 烟囱轻烟
         for (let i = 0; i < chimneys.length; i++) {
           const ch = chimneys[i];
           for (let k = 0; k < 3; k++) {
@@ -1475,7 +1616,7 @@
         ctx.ellipse(cx, botY + 32, baseR * 1.6, baseR * 0.34, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // 7.2 树后与树前 3D 元素分离排序
+        // 7.2 分离计算前后半圈 3D 元素
         backQueue.length = 0;
         frontQueue.length = 0;
 
@@ -1490,7 +1631,7 @@
             kind: 0, z,
             sx: cx + x * sc,
             sy: topY + 8 + p.t * (treeH - 12),
-            rad: p.size * sc,
+            rad: p.size * sc * Math.sqrt(treeZoom),
             bright: p.bright,
           };
           (z >= 0 ? frontQueue : backQueue).push(obj);
@@ -1499,7 +1640,7 @@
         for (let i = 0; i < ledBeads.length; i++) {
           const b = ledBeads[i];
           const ang = b.angle + globalAngle;
-          const r = b.t * baseR * 0.98 + 4;
+          const r = b.t * baseR * 0.98 + 4 * treeZoom;
           const x = Math.sin(ang) * r;
           const z = Math.cos(ang) * r;
           const sc = fov / (fov - z);
@@ -1508,15 +1649,16 @@
             kind: 1, z,
             sx: cx + x * sc,
             sy: topY + 10 + b.t * (treeH - 14),
-            rad: b.size * sc * (0.85 + led.power * 0.45),
+            rad: b.size * sc * (0.85 + led.power * 0.45) * Math.sqrt(treeZoom),
             stamp: led.bead,
             power: led.power,
           };
           (z >= 0 ? frontQueue : backQueue).push(obj);
         }
 
-        const densityScale = activeCount >= 38 ? 0.88 : (activeCount <= 22 ? 1.08 : 0.98);
-        const baseSpritePx = Math.min(72, Math.max(48, treeH * 0.132)) * densityScale;
+        // 40 / 60 / 28 只环绕螺旋抠图奶蛙（随 treeZoom 同步自然放大！）
+        const densityScale = activeCount >= 55 ? 0.80 : (activeCount >= 38 ? 0.90 : 1.02);
+        const baseSpritePx = Math.min(72, Math.max(46, baseTreeH * 0.122)) * densityScale * treeZoom;
 
         for (let i = 0; i < slots.length; i++) {
           const s = slots[i];
@@ -1536,13 +1678,13 @@
           if (s.boing > 0) s.boing = Math.max(0, s.boing - dt * 2.8);
 
           const ang = s.baseAngle + globalAngle;
-          const r = s.t * baseR * 1.02 + 12;
+          const r = s.t * baseR * 1.02 + 12 * treeZoom;
           const x = Math.sin(ang) * r;
           const z = Math.cos(ang) * r;
           const sc = fov / (fov - z);
-          const bob = Math.sin(timeSec * 3.0 + s.bobPhase) * 3.8;
+          const bob = Math.sin(timeSec * 3.0 + s.bobPhase) * 3.8 * treeZoom;
           const sx = cx + x * sc;
-          const sy = topY + 14 + s.t * (treeH - 22) + bob;
+          const sy = topY + 14 * treeZoom + s.t * (treeH - 22 * treeZoom) + bob;
 
           const led = pickLED(timeSec, s.t, s.colorSeed);
           const depthFactor = Math.max(0, Math.min(1, (z + baseR + 20) / (2 * (baseR + 20))));
@@ -1576,17 +1718,17 @@
         backQueue.sort((a, b) => a.z - b.z);
         frontQueue.sort((a, b) => a.z - b.z);
 
-        // 7.3 三层立体合成：树背奶蛙/灯珠 -> 经典四层绿松枝圣诞树 -> 树前彩灯/奶蛙
+        // 7.3 三层立体合成
         for (let i = 0; i < backQueue.length; i++) drawItem(backQueue[i]);
         drawClassicPineTree(cx, topY, treeH, baseR);
         for (let i = 0; i < frontQueue.length; i++) drawItem(frontQueue[i]);
 
         // 7.4 树顶神圣天使奶蛙 + 旋转闪耀大金星
-        const topBob = Math.sin(timeSec * 2.8) * 5;
-        const topYPos = topY - 12 + topBob;
+        const topBob = Math.sin(timeSec * 2.8) * 5 * treeZoom;
+        const topYPos = topY - 12 * treeZoom + topBob;
         const topLed = pickLED(timeSec, 0, 0);
         const topScale = 1 + (topperBoing > 0 ? Math.sin(topperBoing * Math.PI) * 0.32 : 0);
-        const topStarR = Math.min(58, Math.max(38, treeH * 0.108)) * topScale;
+        const topStarR = Math.min(60, Math.max(36, baseTreeH * 0.10)) * treeZoom * topScale;
         topperScreen.x = cx;
         topperScreen.y = topYPos;
         topperScreen.r = topStarR;
@@ -1625,7 +1767,7 @@
           ctx.restore();
         }
 
-        // 7.5 多景深纷飞雪花（前景轻雪盖在画面最前层更有冬夜沉浸感！）
+        // 7.5 前景多景深雪花
         const snowBoost = 1 + blizzardBoost * 3.5;
         blizzardBoost = Math.max(0, blizzardBoost - dt * 0.9);
         ctx.fillStyle = '#fffdf8';
