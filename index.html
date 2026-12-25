@@ -910,29 +910,7 @@
         g.fillStyle = sky;
         g.fillRect(0, 0, W, H);
 
-        // 左上柔光冬夜满月
-        const moonX = Math.max(76, W * 0.14);
-        const moonY = Math.max(115, H * 0.19);
-        const moonR = Math.min(34, Math.max(22, W * 0.025));
-
-        const moonHalo = g.createRadialGradient(moonX, moonY, moonR * 0.4, moonX, moonY, moonR * 6.5);
-        moonHalo.addColorStop(0, 'rgba(255, 246, 210, 0.46)');
-        moonHalo.addColorStop(0.28, 'rgba(205, 224, 255, 0.16)');
-        moonHalo.addColorStop(0.65, 'rgba(130, 175, 240, 0.05)');
-        moonHalo.addColorStop(1, 'rgba(15, 25, 60, 0)');
-        g.fillStyle = moonHalo;
-        g.beginPath();
-        g.arc(moonX, moonY, moonR * 6.5, 0, Math.PI * 2);
-        g.fill();
-
-        const moonDisc = g.createRadialGradient(moonX - moonR * 0.25, moonY - moonR * 0.25, 2, moonX, moonY, moonR);
-        moonDisc.addColorStop(0, '#fffef5');
-        moonDisc.addColorStop(0.7, '#ffeeb8');
-        moonDisc.addColorStop(1, '#f4cf82');
-        g.fillStyle = moonDisc;
-        g.beginPath();
-        g.arc(moonX, moonY, moonR, 0, Math.PI * 2);
-        g.fill();
+        // （月亮改为动态绘制「浮现奶蛙满月」，支持点击互动切表情！）
 
         // 远景连绵雪山
         const horizonY = H * 0.78;
@@ -1083,6 +1061,17 @@
       }
 
       buildSlots(activeCount);
+      // 优先预加载「奶蛙月亮」专属表情包（默认满月清澈微笑蛙，点击月亮还可切 4 种月神表情！）
+      const MOON_FACES = [
+        { idx: 79, msg: '🌕 月亮奶蛙正慈祥而清澈地凝视着整个圣诞夜 👀✨' },
+        { idx: 23, msg: '🌕 哎呀被你发现我躲在月亮里了，怪不好意思的 🥰' },
+        { idx: 21, msg: '🌕 月亮奶蛙发来灵魂凝视：圣诞夜也要早点休息哦 🤨' },
+        { idx: 35, msg: '🌕 歪头月亮蛙祝你 Merry Christmas，天天开心 💛' },
+      ];
+      let moonFacePtr = 0;
+      let moonBoing = 0;
+      let moonScreen = { x: 100, y: 120, r: 46 };
+      MOON_FACES.forEach(m => loadPoolIndex(m.idx));
       setTimeout(pumpBackgroundLoader, 200);
 
       // 氛围星点、流星、光斑、雪花、松针、LED 灯珠
@@ -1278,6 +1267,17 @@
         if (dragMoved > 8) return;
 
         const mx = e.clientX, my = e.clientY;
+        // 优先检测左上「奶蛙月亮」点击彩蛋
+        const mdx = mx - moonScreen.x, mdy = my - moonScreen.y;
+        if (mdx * mdx + mdy * mdy <= (moonScreen.r * 1.25) * (moonScreen.r * 1.25)) {
+          moonBoing = 1.0;
+          const curMoon = MOON_FACES[moonFacePtr];
+          moonFacePtr = (moonFacePtr + 1) % MOON_FACES.length;
+          playSwapFanfare();
+          spawnBurst(moonScreen.x, moonScreen.y, 26);
+          showBubble(moonScreen.x + 28, moonScreen.y + 10, curMoon.msg);
+          return;
+        }
         const tdx = mx - topperScreen.x, tdy = my - topperScreen.y;
         if (tdx * tdx + tdy * tdy <= topperScreen.r * topperScreen.r) {
           topperBoing = 1.0;
@@ -1507,6 +1507,7 @@
         const timeSec = nowMs * 0.001;
         beatPulse = Math.max(0, beatPulse - dt * 2.7);
         topperBoing = Math.max(0, topperBoing - dt * 2.6);
+        moonBoing = Math.max(0, moonBoing - dt * 2.6);
 
         if (!isDragging) {
           globalAngle += SPIN_SPEEDS[spinModeIdx].speed * dt * spinDir + dragVelocity;
@@ -1528,6 +1529,74 @@
         // 7.1 离屏缓存极光雪夜背景
         ctx.drawImage(bgCache, 0, 0, W, H);
         drawAurora(timeSec);
+
+        // 左上「浮现奶蛙满月」（梦幻呼吸浮现 + 柔和月光晕边 + 点击可换表情）
+        const moonX = Math.max(82, W * 0.14);
+        const moonY = Math.max(122, H * 0.21);
+        const moonPulse = 1 + (moonBoing > 0 ? Math.sin(moonBoing * Math.PI) * 0.22 : 0);
+        const moonR = Math.min(52, Math.max(34, W * 0.038)) * moonPulse;
+        moonScreen.x = moonX;
+        moonScreen.y = moonY;
+        moonScreen.r = moonR;
+
+        // 梦幻外月晕
+        const moonHalo = ctx.createRadialGradient(moonX, moonY, moonR * 0.35, moonX, moonY, moonR * 4.8);
+        moonHalo.addColorStop(0, 'rgba(255, 245, 200, 0.50)');
+        moonHalo.addColorStop(0.28, 'rgba(210, 228, 255, 0.18)');
+        moonHalo.addColorStop(0.65, 'rgba(130, 175, 240, 0.05)');
+        moonHalo.addColorStop(1, 'rgba(15, 25, 60, 0)');
+        ctx.fillStyle = moonHalo;
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, moonR * 4.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 满月金盘底座
+        const moonDisc = ctx.createRadialGradient(moonX - moonR * 0.25, moonY - moonR * 0.25, 2, moonX, moonY, moonR);
+        moonDisc.addColorStop(0, '#fffef4');
+        moonDisc.addColorStop(0.68, '#ffebb0');
+        moonDisc.addColorStop(1, '#efc670');
+        ctx.fillStyle = moonDisc;
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 在满月中柔和浮现的奶蛙表情包（呼吸透明浮现 + 内月光羽化融边）
+        const moonBmp = decodedSprites[MOON_FACES[moonFacePtr].idx];
+        if (moonBmp) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(moonX, moonY, moonR * 0.98, 0, Math.PI * 2);
+          ctx.clip();
+
+          // 柔和呼吸浮现感（0.60 ~ 0.90 悠然明暗浮现）
+          const emergeAlpha = 0.74 + 0.16 * Math.sin(timeSec * 1.4);
+          const floatY = Math.sin(timeSec * 1.2) * 2.2;
+          const bw = moonBmp.width || 160;
+          const bh = moonBmp.height || 160;
+          const fitScale = (moonR * 2.08) / Math.min(bw, bh);
+          const dw = bw * fitScale;
+          const dh = bh * fitScale;
+
+          ctx.globalAlpha = emergeAlpha;
+          ctx.drawImage(moonBmp, moonX - dw * 0.5, moonY - dh * 0.45 + floatY, dw, dh);
+
+          // 边缘月华柔雾包裹，让奶蛙自然“浮现”在月亮里而非生硬贴图
+          const veil = ctx.createRadialGradient(moonX, moonY, moonR * 0.46, moonX, moonY, moonR);
+          veil.addColorStop(0, 'rgba(255, 246, 206, 0)');
+          veil.addColorStop(0.75, 'rgba(255, 240, 185, 0.32)');
+          veil.addColorStop(1, 'rgba(255, 232, 165, 0.88)');
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = veil;
+          ctx.fillRect(moonX - moonR, moonY - moonR, moonR * 2, moonR * 2);
+          ctx.restore();
+        }
+
+        // 满月外缘柔光描边
+        ctx.strokeStyle = 'rgba(255, 250, 224, 0.55)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+        ctx.stroke();
 
         for (let i = 0; i < bgStars.length; i++) {
           const s = bgStars[i];
